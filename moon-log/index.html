@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>月亮觀測紀錄</title>
+<link rel="stylesheet" href="style.css">
+<script>
+  // 先決定配色，避免畫面閃一下：18:00～隔天 6:00 用深色
+  (function () {
+    var pick = null;
+    try { pick = localStorage.getItem('moonlog:theme'); } catch (e) { /* 無痕模式 */ }
+    var h = new Date().getHours();
+    var auto = (h >= 18 || h < 6) ? 'dark' : 'light';
+    document.documentElement.dataset.theme = (pick === 'light' || pick === 'dark') ? pick : auto;
+  })();
+</script>
+</head>
+<body>
+
+<header class="masthead">
+  <h1>月亮觀測紀錄</h1>
+  <p class="sub">地球科學・每日同一時間觀測月亮</p>
+  <button type="button" id="themeBtn" class="theme-btn">配色：自動</button>
+</header>
+
+<form id="setup" class="setup" autocomplete="off">
+  <label>地點
+    <select id="place"></select>
+  </label>
+  <button type="button" id="locate" class="plain">用我現在的位置</button>
+  <label>第一天
+    <input type="date" id="start" required>
+  </label>
+  <label>天數
+    <input type="number" id="days" min="1" max="60" value="28" required>
+  </label>
+  <label>觀測時間
+    <input type="time" id="time" value="18:40" step="300" required>
+  </label>
+  <label class="check">
+    <input type="checkbox" id="skyView" checked> 月亮照天空實際的歪斜方向畫
+  </label>
+</form>
+
+<p id="where" class="where"></p>
+
+<main id="sheet"></main>
+
+<section class="anim" aria-label="月亮移動動畫">
+  <h2>月亮每天怎麼移動</h2>
+  <div class="anim-controls">
+    <button type="button" id="play">播放</button>
+    <label><input type="radio" name="animMode" value="days" checked> 逐日（每天同一時間）</label>
+    <label><input type="radio" name="animMode" value="hours"> 一天之內（0～24 時）</label>
+    <input type="range" id="scrub" min="0" max="2700" step="1" value="0" aria-label="時間">
+    <span id="animLabel" class="stamp"></span>
+  </div>
+  <div class="anim-panels">
+    <figure class="top">
+      <canvas id="topView"></canvas>
+      <figcaption>從北極上方往下看（示意圖，大小與距離沒有照比例）。紅色小人是你，藍線是你的地平線；月亮在藍線外側才看得到。地球自轉、月球公轉都是逆時針。</figcaption>
+    </figure>
+    <figure class="sky">
+      <canvas id="skyCanvas"></canvas>
+      <figcaption>站在頂樓看到的天空：左邊東、中間南、右邊西，往上是仰角。逐日模式的淡色點是其他天同一時間的月亮，可以看出月亮每天往東移；一天之內模式的線是月亮一整天走的路線。</figcaption>
+    </figure>
+  </div>
+  <p id="animInfo" class="anim-info"></p>
+</section>
+
+<section class="notes">
+  <h2>學習單的規定</h2>
+  <ol>
+    <li>每天<b>相同時間</b>觀測，記錄月亮的樣子（畫圖）及位置。</li>
+    <li>該時段<b>看不到月亮</b>，就在「月亮的樣子、方位、仰角」三格打叉。</li>
+    <li>天氣只能寫：晴、多雲、陰、雨。</li>
+    <li>方位用八方位；仰角寫 5 的倍數。</li>
+  </ol>
+
+  <h2>這張表怎麼來的</h2>
+  <ul>
+    <li><b>方位、仰角、月相</b>：用天文公式（Jean Meeus《Astronomical Algorithms》）在你的瀏覽器裡直接算出來，已經考慮到月亮的視差和大氣折射，不是氣象署的資料。</li>
+    <li>月亮在地平線以下時，三格會自動打叉；叉的下面用淡色附上當天理論上的月相（照課本畫法：漸盈亮右邊、漸虧亮左邊），僅供參考。</li>
+    <li><b>天氣</b>：來自 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> 的數值模式資料（CC BY 4.0），是該地區的估計，<b>不是你家窗外的實況</b>。請以你實際看到的天空為準。</li>
+    <li>雲把月亮擋住的那天，點一下該欄最下面的「沒看到」，三格就會變成叉。這個勾選只存在你自己的瀏覽器裡。</li>
+    <li>仰角可以用拳頭估：手臂伸直，一個拳頭大約 10°。</li>
+  </ul>
+</section>
+
+<footer class="colophon">
+  配色取自日本傳統色。白天：白練、墨、鈍、銀鼠、鳥の子、芝翫茶、藍；晚上 18:00～6:00：褐、紺、白練、白鼠、鳥の子、珊瑚朱、空。
+</footer>
+
+<script src="moon.js"></script>
+<script src="app.js"></script>
+<script src="anim.js"></script>
+<script src="theme.js"></script>
+</body>
+</html>
