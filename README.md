@@ -1,5 +1,6 @@
 # -
-各位看這個
+各位看這個 網址=> https://winston372.github.io/Moon-Observation-Record/moon-log/
+可以直接看地科作業
 # 月亮觀測紀錄
 
 地球科學「每日同一時間觀測月亮」學習單的計算輔助網頁。純靜態網頁（HTML / CSS / JavaScript），不需要安裝或建置，直接放在 GitHub Pages 就能跑。
